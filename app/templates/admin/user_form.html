@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block breadcrumbs %}
+  <a href="{{ url_for('main.index') }}">{{ t('bc_home') }}</a>
+  <span class="sep">›</span>
+  <a href="{{ url_for('admin.users') }}">{{ t('bc_users') }}</a>
+  <span class="sep">›</span>
+  <span class="bc-current">{{ title }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+  <h1 class="page-heading" style="margin:0;border:none;padding:0;">{{ title }}</h1>
+  <a href="{{ url_for('admin.users') }}" class="btn btn-ghost btn-sm">
+    <i class="bi bi-arrow-left"></i> {{ t('btn_back') }}
+  </a>
+</div>
+
+<div class="form-panel">
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+
+    {% if form.username is defined %}
+    <div class="form-group">
+      <label for="username">{{ t('lbl_login') }} <span class="req">*</span></label>
+      {{ form.username(id='username', autocomplete='off') }}
+      {% for e in form.username.errors %}
+        <div class="field-error"><i class="bi bi-exclamation-circle"></i> {{ e }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if form.full_name is defined %}
+    <div class="form-group">
+      <label for="full_name">{{ t('lbl_fullname') }} <span class="req">*</span></label>
+      {{ form.full_name(id='full_name') }}
+      {% for e in form.full_name.errors %}
+        <div class="field-error"><i class="bi bi-exclamation-circle"></i> {{ e }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if form.role is defined %}
+    <div class="form-group">
+      <label for="role">{{ t('lbl_role') }}</label>
+      {{ form.role(id='role') }}
+      {% for e in form.role.errors %}
+        <div class="field-error"><i class="bi bi-exclamation-circle"></i> {{ e }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if form.is_active is defined %}
+    <div class="form-group">
+      <div class="form-check">
+        {{ form.is_active(id='is_active') }}
+        <label for="is_active" style="text-transform:none;letter-spacing:0;font-size:0.9rem;">
+          {{ t('lbl_is_active') }}
+        </label>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if form.password is defined %}
+    <div class="form-group">
+      <label for="password">{{ t('lbl_password') }} <span class="req">*</span></label>
+      {{ form.password(id='password', autocomplete='new-password') }}
+      {% for e in form.password.errors %}
+        <div class="field-error"><i class="bi bi-exclamation-circle"></i> {{ e }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if form.password2 is defined %}
+    <div class="form-group">
+      <label for="password2">{{ t('lbl_password2') }} <span class="req">*</span></label>
+      {{ form.password2(id='password2', autocomplete='new-password') }}
+      {% for e in form.password2.errors %}
+        <div class="field-error"><i class="bi bi-exclamation-circle"></i> {{ e }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">
+        <i class="bi bi-check-lg"></i> {{ t('btn_save') }}
+      </button>
+      <a href="{{ url_for('admin.users') }}" class="btn btn-ghost">{{ t('btn_cancel') }}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

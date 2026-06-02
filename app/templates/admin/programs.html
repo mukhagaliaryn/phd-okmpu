@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Білім беру бағдарламалары{% endblock %}
+
+{% block breadcrumbs %}
+  <a href="{{ url_for('main.index') }}">{{ t('bc_home') }}</a>
+  <span class="sep">›</span>
+  <span class="bc-current">Білім беру бағдарламалары</span>
+{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+  <h1 class="page-heading" style="margin:0;border:none;padding:0;">
+    Білім беру бағдарламалары
+  </h1>
+  <a href="{{ url_for('admin.program_new') }}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-lg"></i> Бағдарлама қосу
+  </a>
+</div>
+
+<div class="panel" style="padding:0;">
+  {% if programs %}
+  <div class="table-wrap">
+    <table class="data-table static">
+      <thead>
+        <tr>
+          <th style="width:12rem;">Шифр</th>
+          <th>Бағдарлама атауы</th>
+          <th style="width:9rem;">Күйі</th>
+          <th style="width:8rem;">Қосылды</th>
+          <th style="width:15rem;">Әрекеттер</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in programs %}
+        <tr>
+          <td><strong>{{ p.code }}</strong></td>
+          <td>{{ p.title }}</td>
+          <td>
+            {% if p.is_active %}
+              <span class="badge badge-active">
+                <i class="bi bi-check-circle-fill"></i> Белсенді
+              </span>
+            {% else %}
+              <span class="badge badge-blocked">
+                <i class="bi bi-eye-slash-fill"></i> Жасырын
+              </span>
+            {% endif %}
+          </td>
+          <td class="col-date">{{ p.created_at.strftime('%d.%m.%Y') }}</td>
+          <td>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
+              <a href="{{ url_for('admin.program_edit', prog_id=p.id) }}"
+                 class="btn btn-outline btn-sm">
+                <i class="bi bi-pencil"></i> Өзгерту
+              </a>
+              <form method="post"
+                    action="{{ url_for('admin.program_toggle', prog_id=p.id) }}"
+                    style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-ghost btn-sm">
+                  {% if p.is_active %}
+                    <i class="bi bi-eye-slash"></i> Жасыру
+                  {% else %}
+                    <i class="bi bi-eye"></i> Көрсету
+                  {% endif %}
+                </button>
+              </form>
+              <form method="post"
+                    action="{{ url_for('admin.program_delete', prog_id=p.id) }}"
+                    style="display:inline;"
+                    onsubmit="return confirm('«{{ p.full_name }}» бағдарламасын жою?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-mortarboard" style="font-size:2.5rem;display:block;margin-bottom:0.75rem;color:var(--navy);"></i>
+      <strong>Бағдарламалар қосылмаған</strong>
+      <p style="margin-top:0.5rem;font-size:0.88rem;">
+        Операторлар докторанттарды тіркей алуы үшін кем дегенде бір бағдарлама қосыңыз.
+      </p>
+      <a href="{{ url_for('admin.program_new') }}" class="btn btn-primary" style="margin-top:1rem;">
+        <i class="bi bi-plus-lg"></i> Бірінші бағдарламаны қосу
+      </a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

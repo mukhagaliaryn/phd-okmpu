@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('section_users') }}{% endblock %}
+
+{% block breadcrumbs %}
+  <a href="{{ url_for('main.index') }}">{{ t('bc_home') }}</a>
+  <span class="sep">›</span>
+  <span class="bc-current">{{ t('bc_users') }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+  <h1 class="page-heading" style="margin:0;border:none;padding:0;">{{ t('section_users') }}</h1>
+  <a href="{{ url_for('admin.user_new') }}" class="btn btn-primary btn-sm">
+    <i class="bi bi-person-plus"></i> {{ t('btn_new_user') }}
+  </a>
+</div>
+
+<div class="panel" style="padding:0;">
+  {% if users %}
+  <div class="table-wrap">
+    <table class="data-table static">
+      <thead>
+        <tr>
+          <th>{{ t('col_login') }}</th>
+          <th>{{ t('col_fullname') }}</th>
+          <th style="width:11rem;">{{ t('col_role') }}</th>
+          <th style="width:10rem;">{{ t('col_status') }}</th>
+          <th class="col-date">{{ t('col_created') }}</th>
+          <th style="width:17rem;">{{ t('col_actions') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td><strong>{{ u.username }}</strong></td>
+          <td>{{ u.full_name }}</td>
+          <td>
+            {% if u.role == 'admin' %}
+              <span class="badge badge-admin">
+                <i class="bi bi-shield-fill"></i> {{ t('role_admin') }}
+              </span>
+            {% else %}
+              <span class="badge badge-operator">
+                <i class="bi bi-person-fill"></i> {{ t('role_operator') }}
+              </span>
+            {% endif %}
+          </td>
+          <td>
+            {% if u.is_active %}
+              <span class="badge badge-active">
+                <i class="bi bi-check-circle-fill"></i> {{ t('status_active') }}
+              </span>
+            {% else %}
+              <span class="badge badge-blocked">
+                <i class="bi bi-x-circle-fill"></i> {{ t('status_blocked') }}
+              </span>
+            {% endif %}
+          </td>
+          <td class="col-date">{{ u.created_at.strftime('%d.%m.%Y') }}</td>
+          <td>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
+              <a href="{{ url_for('admin.user_edit', user_id=u.id) }}"
+                 class="btn btn-outline btn-sm">
+                <i class="bi bi-pencil"></i> {{ t('btn_edit') }}
+              </a>
+              <a href="{{ url_for('admin.user_reset_password', user_id=u.id) }}"
+                 class="btn btn-ghost btn-sm">
+                <i class="bi bi-key"></i> {{ t('btn_change_pw') }}
+              </a>
+              {% if u.id != current_user.id %}
+                <form method="post"
+                      action="{{ url_for('admin.user_toggle', user_id=u.id) }}"
+                      style="display:inline;"
+                      onsubmit="return {% if u.is_active %}confirm('{{ t('confirm_block') }}'){% else %}true{% endif %}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  {% if u.is_active %}
+                    <button type="submit" class="btn btn-danger btn-sm">
+                      <i class="bi bi-slash-circle"></i> {{ t('btn_block') }}
+                    </button>
+                  {% else %}
+                    <button type="submit" class="btn btn-ghost btn-sm">
+                      <i class="bi bi-check-circle"></i> {{ t('btn_unblock') }}
+                    </button>
+                  {% endif %}
+                </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-people" style="font-size:2rem;display:block;margin-bottom:0.5rem;"></i>
+      {{ t('no_users') }}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

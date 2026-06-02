@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('section_registry') }}{% endblock %}
+
+{% block breadcrumbs %}
+  <span class="bc-current">{{ t('bc_home') }}</span>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-heading">{{ t('section_registry') }}</h1>
+
+<form method="get" action="{{ url_for('main.index') }}" id="filter-form">
+  <div class="filter-bar">
+    <div class="filter-group">
+      <label for="q">{{ t('lbl_search_fio') }}</label>
+      <input type="text" id="q" name="q" value="{{ query }}"
+             placeholder="Асанов Бауыржан…" autocomplete="off">
+    </div>
+    <div class="filter-group">
+      <label for="supervisor">{{ t('lbl_supervisor') }}</label>
+      <input type="text" id="supervisor" name="supervisor"
+             value="{{ supervisor_filter }}" placeholder="Жетекшінің аты-жөні…" autocomplete="off">
+    </div>
+    <div class="filter-group">
+      <label for="program">{{ t('lbl_program') }}</label>
+      <select id="program" name="program">
+        <option value="">{{ t('opt_all_programs') }}</option>
+        {% for p in programs %}
+          <option value="{{ p }}" {% if p == program_filter %}selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="defended">Қорғау мәртебесі</label>
+      <select id="defended" name="defended">
+        <option value="">Барлығы</option>
+        <option value="yes" {% if defended_filter == 'yes' %}selected{% endif %}>
+          ✓ Қорғаған
+        </option>
+        <option value="no" {% if defended_filter == 'no' %}selected{% endif %}>
+          ○ Қорғамаған
+        </option>
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary">
+        <i class="bi bi-search"></i> {{ t('btn_search') }}
+      </button>
+      {% if query or program_filter or supervisor_filter or defended_filter %}
+        <a href="{{ url_for('main.index') }}" class="btn btn-ghost">{{ t('btn_reset') }}</a>
+      {% endif %}
+    </div>
+  </div>
+</form>
+
+<div class="toolbar">
+  <span class="result-count">
+    {{ t('found') }}: <strong id="live-count">{{ candidates|length }}</strong>
+  </span>
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;" class="no-print">
+    <a href="{{ url_for('main.export_excel') }}?{{ request.query_string.decode() }}"
+       class="btn btn-ghost btn-sm">
+      <i class="bi bi-file-earmark-excel"></i> {{ t('btn_excel') }}
+    </a>
+    <button onclick="window.print()" class="btn btn-ghost btn-sm">
+      <i class="bi bi-printer"></i> {{ t('btn_print') }}
+    </button>
+    {% if current_user.is_authenticated and current_user.is_operator() %}
+      <a href="{{ url_for('candidates.new') }}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg"></i> {{ t('nav_add') }}
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="panel" style="padding:0;">
+  {% if candidates %}
+  <div class="table-wrap">
+    <table class="data-table" id="candidates-table">
+      <thead>
+        <tr>
+          <th class="col-num">{{ t('col_num') }}</th>
+          <th style="width:16%;">{{ t('col_fio') }}</th>
+          <th class="col-program">{{ t('col_program') }}</th>
+          <th>{{ t('col_topic') }}</th>
+          <th class="col-supervisor">{{ t('col_supervisor') }}</th>
+          <th class="col-order">{{ t('col_order') }}</th>
+        </tr>
+      </thead>
+      <tbody id="candidates-tbody">
+        {% for c in candidates %}
+        <tr class="clickable {% if c.is_defended %}row-defended{% endif %}"
+            data-fio="{{ c.fio | lower }}"
+            data-supervisor="{{ (c.supervisors | map(attribute='full_name') | join(' ')) | lower }}"
+            data-program="{{ c.program }}"
+            data-defended="{{ 'yes' if c.is_defended else 'no' }}"
+            onclick="location.href='{{ url_for('candidates.detail', candidate_id=c.id) }}'">
+          <td class="col-num">{{ loop.index }}</td>
+          <td class="td-fio">
+            {% if c.is_defended %}
+              <span class="defended-badge" title="Қорғаған">✓</span>
+            {% endif %}
+            {{ c.fio }}
+          </td>
+          <td class="col-program">{{ c.program }}</td>
+          <td>
+            {# Тема на трёх языках #}
+            {% if c.topic_kz %}
+              <div class="topic-row">
+                <span class="lang-flag" style="font-size:0.6rem;padding:0.05rem 0.3rem;">ҚАЗ</span>
+                <span>{{ c.topic_kz }}</span>
+              </div>
+            {% endif %}
+            {% if c.topic_ru %}
+              <div class="topic-row">
+                <span class="lang-flag lang-flag-ru" style="font-size:0.6rem;padding:0.05rem 0.3rem;">РУС</span>
+                <span>{{ c.topic_ru }}</span>
+              </div>
+            {% endif %}
+            {% if c.topic_en %}
+              <div class="topic-row">
+                <span class="lang-flag lang-flag-en" style="font-size:0.6rem;padding:0.05rem 0.3rem;">ENG</span>
+                <span>{{ c.topic_en }}</span>
+              </div>
+            {% endif %}
+            {% if not c.topic_kz and not c.topic_ru and not c.topic_en %}
+              <span style="color:var(--text-muted);">—</span>
+            {% endif %}
+          </td>
+          <td class="col-supervisor">
+            {% if c.supervisors %}
+              {% for sup in c.supervisors %}
+                <div style="font-weight:600;{% if not loop.first %}margin-top:0.4rem;{% endif %}">{{ sup.full_name }}</div>
+                {% if sup.degree %}
+                  <div style="font-size:0.78rem;color:var(--text-muted);">{{ sup.degree }}</div>
+                {% endif %}
+              {% endfor %}
+            {% else %}
+              <span style="color:var(--text-muted);">—</span>
+            {% endif %}
+          </td>
+          <td class="col-order">
+            {% if c.order_number %}
+              <div>{{ c.order_number }}</div>
+            {% endif %}
+            {% if c.order_date %}
+              <div style="font-size:0.8rem;color:var(--text-muted);">{{ c.order_date }}</div>
+            {% endif %}
+            {% if not c.order_number and not c.order_date %}—{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div id="live-empty" class="empty-state" style="display:none;border:none;">
+    <i class="bi bi-search" style="font-size:2rem;display:block;margin-bottom:0.5rem;"></i>
+    {{ t('no_records') }}
+  </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:0.5rem;"></i>
+      {{ t('no_records') }}
+    </div>
+  {% endif %}
+</div>
+
+<script>
+(function () {
+  var qInput       = document.getElementById('q');
+  var supInput     = document.getElementById('supervisor');
+  var progSel      = document.getElementById('program');
+  var defendedSel  = document.getElementById('defended');
+  var tbody        = document.getElementById('candidates-tbody');
+  var countEl      = document.getElementById('live-count');
+  var emptyEl      = document.getElementById('live-empty');
+
+  if (!tbody) return;
+  var rows = Array.from(tbody.querySelectorAll('tr'));
+
+  function norm(s) { return (s || '').toLowerCase().trim(); }
+
+  function filterRows() {
+    var q        = norm(qInput   ? qInput.value   : '');
+    var sup      = norm(supInput ? supInput.value : '');
+    var prog     = progSel     ? progSel.value     : '';
+    var defended = defendedSel ? defendedSel.value : '';
+    var visible  = 0;
+
+    rows.forEach(function(row) {
+      var ok = (!q        || norm(row.dataset.fio).indexOf(q) !== -1) &&
+               (!sup      || norm(row.dataset.supervisor).indexOf(sup) !== -1) &&
+               (!prog     || row.dataset.program  === prog) &&
+               (!defended || row.dataset.defended === defended);
+      row.style.display = ok ? '' : 'none';
+      if (ok) visible++;
+    });
+
+    if (countEl) countEl.textContent = visible;
+
+    var n = 0;
+    rows.forEach(function(row) {
+      if (row.style.display !== 'none') {
+        n++;
+        var cell = row.querySelector('.col-num');
+        if (cell) cell.textContent = n;
+      }
+    });
+
+    if (emptyEl) emptyEl.style.display = visible === 0 ? '' : 'none';
+  }
+
+  if (qInput)      qInput.addEventListener('input', filterRows);
+  if (supInput)    supInput.addEventListener('input', filterRows);
+  if (progSel)     progSel.addEventListener('change', filterRows);
+  if (defendedSel) defendedSel.addEventListener('change', filterRows);
+})();
+</script>
+{% endblock %}

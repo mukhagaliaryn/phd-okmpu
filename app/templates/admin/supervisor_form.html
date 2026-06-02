@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block breadcrumbs %}
+  <a href="{{ url_for('main.index') }}">{{ t('bc_home') }}</a>
+  <span class="sep">›</span>
+  <a href="{{ url_for('admin.supervisors') }}">Ғылыми жетекшілер</a>
+  <span class="sep">›</span>
+  <span class="bc-current">{{ title }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+  <h1 class="page-heading" style="margin:0;border:none;padding:0;">{{ title }}</h1>
+  <a href="{{ url_for('admin.supervisors') }}" class="btn btn-ghost btn-sm">
+    <i class="bi bi-arrow-left"></i> Тізімге
+  </a>
+</div>
+
+<div class="form-panel">
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+
+    <div style="font-size:0.75rem;font-weight:700;color:var(--text-muted);
+                letter-spacing:0.08em;text-transform:uppercase;
+                margin-bottom:1rem;padding-bottom:0.4rem;
+                border-bottom:1px solid var(--border);">
+      Негізгі деректер
+    </div>
+
+    <div class="form-group">
+      <label for="full_name">Жетекшінің аты-жөні <span class="req">*</span></label>
+      {{ form.full_name(id='full_name', placeholder='Сейткали Марат Ержанович') }}
+      {% for e in form.full_name.errors %}
+        <div class="field-error"><i class="bi bi-exclamation-circle"></i> {{ e }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="form-group">
+      <label for="degree">Ғылыми дәреже / учёное звание</label>
+      {{ form.degree(id='degree', placeholder='д.т.н., проф.') }}
+      <div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.25rem;">
+        Мысалы: <em>д.т.н., проф.</em> немесе <em>к.ф.-м.н., доц.</em>
+      </div>
+      {% for e in form.degree.errors %}
+        <div class="field-error"><i class="bi bi-exclamation-circle"></i> {{ e }}</div>
+      {% endfor %}
+    </div>
+
+    <div style="font-size:0.75rem;font-weight:700;color:var(--text-muted);
+                letter-spacing:0.08em;text-transform:uppercase;
+                margin:1.5rem 0 1rem;padding-bottom:0.4rem;
+                border-bottom:1px solid var(--border);">
+      Ғылыми профильдер
+    </div>
+
+    <div class="form-group">
+      <label for="orcid">
+        <span class="profile-badge orcid-badge">ORCID</span>
+      </label>
+      {{ form.orcid(id='orcid', placeholder='https://orcid.org/0000-0000-0000-0000') }}
+      {% for e in form.orcid.errors %}
+        <div class="field-error"><i class="bi bi-exclamation-circle"></i> {{ e }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="form-group">
+      <label for="scopus">
+        <span class="profile-badge scopus-badge">Scopus</span>
+      </label>
+      {{ form.scopus(id='scopus', placeholder='https://www.scopus.com/authid/detail.uri?authorId=...') }}
+      {% for e in form.scopus.errors %}
+        <div class="field-error"><i class="bi bi-exclamation-circle"></i> {{ e }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="form-group">
+      <label for="wos">
+        <span class="profile-badge wos-badge">Web of Science</span>
+      </label>
+      {{ form.wos(id='wos', placeholder='https://www.webofscience.com/wos/author/record/...') }}
+      {% for e in form.wos.errors %}
+        <div class="field-error"><i class="bi bi-exclamation-circle"></i> {{ e }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="form-group">
+      <label for="scholar">
+        <span class="profile-badge scholar-badge">Google Scholar</span>
+      </label>
+      {{ form.scholar(id='scholar', placeholder='https://scholar.google.com/citations?user=...') }}
+      {% for e in form.scholar.errors %}
+        <div class="field-error"><i class="bi bi-exclamation-circle"></i> {{ e }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="form-group">
+      <div class="form-check">
+        {{ form.is_active(id='is_active') }}
+        <label for="is_active" style="text-transform:none;letter-spacing:0;font-size:0.92rem;font-weight:600;color:var(--text);">
+          Белсенді — докторантты тіркеу кезінде тізімде көрсетіледі
+        </label>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">
+        <i class="bi bi-check-lg"></i> {{ t('btn_save') }}
+      </button>
+      <a href="{{ url_for('admin.supervisors') }}" class="btn btn-ghost">{{ t('btn_cancel') }}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block breadcrumbs %}
+  <a href="{{ url_for('main.index') }}">{{ t('bc_home') }}</a>
+  <span class="sep">›</span>
+  {% if candidate %}
+    <a href="{{ url_for('candidates.detail', candidate_id=candidate.id) }}">{{ candidate.fio }}</a>
+    <span class="sep">›</span>
+    <span class="bc-current">{{ t('bc_edit') }}</span>
+  {% else %}
+    <span class="bc-current">{{ t('bc_new') }}</span>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+  <h1 class="page-heading" style="margin:0;border:none;padding:0;">{{ title }}</h1>
+  <a href="{{ url_for('main.index') }}" class="btn btn-ghost btn-sm">
+    <i class="bi bi-arrow-left"></i> {{ t('btn_back') }}
+  </a>
+</div>
+
+<div class="form-panel" style="max-width:760px;">
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+
+    {# ── Основные данные ── #}
+    <div class="form-section-label">Негізгі деректер</div>
+
+    <div class="form-group">
+      <label for="fio">{{ t('fld_fio') }} <span class="req">*</span></label>
+      {{ form.fio(id='fio', placeholder='Асанов Бауыржан Серікұлы') }}
+      {% for e in form.fio.errors %}<div class="field-error"><i class="bi bi-exclamation-circle"></i> {{ e }}</div>{% endfor %}
+    </div>
+
+    <div class="form-group">
+      <label for="program">{{ t('fld_program') }} <span class="req">*</span></label>
+      {% if no_programs %}
+        <div class="alert alert-warning" style="margin-bottom:0.5rem;">
+          <i class="bi bi-exclamation-triangle"></i> Бағдарламалар қосылмаған.
+          {% if current_user.is_admin() %}<a href="{{ url_for('admin.programs') }}">Қосу</a>{% endif %}
+        </div>
+      {% endif %}
+      {{ form.program(id='program') }}
+      {% for e in form.program.errors %}<div class="field-error"><i class="bi bi-exclamation-circle"></i> {{ e }}</div>{% endfor %}
+    </div>
+
+    {# ── Тема диссертации ── #}
+    <div class="form-section-label" style="margin-top:1.5rem;">Диссертация тақырыбы</div>
+
+    <div class="form-group">
+      <label for="topic_kz">
+        <span class="lang-flag">ҚАЗ</span> Тақырып (қазақша)
+      </label>
+      {{ form.topic_kz(id='topic_kz', rows=3) }}
+      {% for e in form.topic_kz.errors %}<div class="field-error"><i class="bi bi-exclamation-circle"></i> {{ e }}</div>{% endfor %}
+    </div>
+
+    <div class="form-group">
+      <label for="topic_ru">
+        <span class="lang-flag lang-flag-ru">РУС</span> Тема (орысша)
+      </label>
+      {{ form.topic_ru(id='topic_ru', rows=3) }}
+      {% for e in form.topic_ru.errors %}<div class="field-error"><i class="bi bi-exclamation-circle"></i> {{ e }}</div>{% endfor %}
+    </div>
+
+    <div class="form-group">
+      <label for="topic_en">
+        <span class="lang-flag lang-flag-en">ENG</span> Topic (English)
+      </label>
+      {{ form.topic_en(id='topic_en', rows=3) }}
+      {% for e in form.topic_en.errors %}<div class="field-error"><i class="bi bi-exclamation-circle"></i> {{ e }}</div>{% endfor %}
+    </div>
+
+    {# ── Ғылыми жетекшілер ── #}
+    <div class="form-section-label" style="margin-top:1.5rem;">Ғылыми жетекшілер</div>
+
+    <div class="form-group">
+      <label>Жетекшілерді таңдаңыз <span style="font-weight:400;text-transform:none;letter-spacing:0;">(бірнеше таңдауға болады)</span></label>
+      {% if no_supervisors %}
+        <div class="alert alert-warning" style="margin-bottom:0.5rem;">
+          <i class="bi bi-exclamation-triangle"></i> Жетекшілер қосылмаған.
+          {% if current_user.is_admin() %}<a href="{{ url_for('admin.supervisors') }}">Қосу</a>{% endif %}
+        </div>
+      {% endif %}
+      <div class="supervisor-checklist">
+        {% for subfield in form.supervisor_ids %}
+          <label class="sup-check-item">
+            {{ subfield() }}
+            <span>{{ subfield.label.text }}</span>
+          </label>
+        {% endfor %}
+      </div>
+      {% for e in form.supervisor_ids.errors %}<div class="field-error"><i class="bi bi-exclamation-circle"></i> {{ e }}</div>{% endfor %}
+    </div>
+
+    {# ── Приказ ── #}
+    <div class="form-section-label" style="margin-top:1.5rem;">Қабылдау бұйрығы</div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div class="form-group" style="margin-bottom:0;">
+        <label for="order_number">{{ t('fld_order') }} — Нөмірі</label>
+        {{ form.order_number(id='order_number', placeholder='№ 145-П') }}
+        {% for e in form.order_number.errors %}<div class="field-error"><i class="bi bi-exclamation-circle"></i> {{ e }}</div>{% endfor %}
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label for="order_date">{{ t('fld_order') }} — Күні</label>
+        {{ form.order_date(id='order_date', placeholder='01.09.2023') }}
+        {% for e in form.order_date.errors %}<div class="field-error"><i class="bi bi-exclamation-circle"></i> {{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">
+        <i class="bi bi-check-lg"></i> {{ t('btn_save') }}
+      </button>
+      {% if candidate %}
+        <a href="{{ url_for('candidates.detail', candidate_id=candidate.id) }}" class="btn btn-ghost">{{ t('btn_cancel') }}</a>
+      {% else %}
+        <a href="{{ url_for('main.index') }}" class="btn btn-ghost">{{ t('btn_cancel') }}</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

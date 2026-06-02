@@ -1,0 +1,14 @@
+.env
+*.db
+*.sqlite3
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+instance/
+
+flask_*.txt
+*.log
+migrations/versions/__pycache__/
+migrations/__pycache__/

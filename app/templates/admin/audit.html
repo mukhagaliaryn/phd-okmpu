@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('section_audit') }}{% endblock %}
+
+{% block breadcrumbs %}
+  <a href="{{ url_for('main.index') }}">{{ t('bc_home') }}</a>
+  <span class="sep">›</span>
+  <span class="bc-current">{{ t('bc_audit') }}</span>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-heading">
+  <i class="bi bi-journal-text"></i> {{ t('section_audit') }}
+</h1>
+
+<form method="get" action="{{ url_for('admin.audit') }}">
+  <div class="filter-bar">
+    <div class="filter-group">
+      <label for="user">{{ t('col_user') }}</label>
+      <select id="user" name="user">
+        <option value="">{{ t('lbl_all_users') }}</option>
+        {% for u in all_users %}
+          <option value="{{ u }}" {% if u == user_filter %}selected{% endif %}>{{ u }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="candidate">{{ t('lbl_candidate') }}</label>
+      <select id="candidate" name="candidate">
+        <option value="">{{ t('lbl_all_candidates') }}</option>
+        {% for c in all_candidates %}
+          <option value="{{ c.id }}"
+            {% if candidate_filter == c.id|string %}selected{% endif %}>
+            {{ c.fio }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary">
+        <i class="bi bi-funnel"></i> {{ t('btn_apply') }}
+      </button>
+      {% if user_filter or candidate_filter %}
+        <a href="{{ url_for('admin.audit') }}" class="btn btn-ghost">{{ t('btn_reset') }}</a>
+      {% endif %}
+    </div>
+  </div>
+</form>
+
+<div class="toolbar">
+  <span class="result-count">{{ t('found') }}: <strong>{{ logs|length }}</strong></span>
+</div>
+
+<div class="panel" style="padding:0;">
+  {% if logs %}
+  <div class="table-wrap">
+    <table class="data-table static" style="font-size:0.855rem;">
+      <thead>
+        <tr>
+          <th class="col-date">{{ t('col_datetime') }}</th>
+          <th style="width:9rem;">{{ t('col_action') }}</th>
+          <th style="width:22%;">{{ t('col_candidate') }}</th>
+          <th style="width:16%;">{{ t('col_field') }}</th>
+          <th>{{ t('col_old') }}</th>
+          <th>{{ t('col_new') }}</th>
+          <th style="width:11%;">{{ t('col_user') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td class="col-date">{{ log.timestamp.strftime('%d.%m.%Y %H:%M') }}</td>
+          <td>
+            <span class="log-action log-{{ log.action }}">
+              {% if log.action == 'create' %}{{ t('action_create') }}
+              {% elif log.action == 'update' %}{{ t('action_update') }}
+              {% elif log.action == 'delete' %}{{ t('action_delete') }}
+              {% else %}{{ log.action }}{% endif %}
+            </span>
+          </td>
+          <td>
+            {% if log.candidate %}
+              <a href="{{ url_for('candidates.detail', candidate_id=log.candidate_id) }}">
+                {{ log.candidate.fio }}
+              </a>
+            {% else %}
+              <span style="color:var(--text-muted);font-style:normal;">[жойылған]</span>
+            {% endif %}
+          </td>
+          <td>{{ log.field_label() }}</td>
+          <td style="color:#888;">{{ log.old_value or '—' }}</td>
+          <td>{{ log.new_value or '—' }}</td>
+          <td>{{ log.changed_by }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-journal" style="font-size:2rem;display:block;margin-bottom:0.5rem;"></i>
+      {{ t('no_records') }}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

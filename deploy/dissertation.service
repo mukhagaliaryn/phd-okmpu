@@ -1,0 +1,35 @@
+[Unit]
+Description=Dissertation Registry — Gunicorn
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=notify
+NotifyAccess=all
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/dissertation
+EnvironmentFile=/var/www/dissertation/.env
+
+ExecStart=/var/www/dissertation/venv/bin/gunicorn \
+    --config /var/www/dissertation/gunicorn.conf.py \
+    wsgi:app
+
+ExecReload=/bin/kill -s HUP $MAINPID
+KillMode=mixed
+TimeoutStopSec=5
+PrivateTmp=true
+
+# Автоперезапуск при сбое
+Restart=on-failure
+RestartSec=5s
+StartLimitInterval=60s
+StartLimitBurst=3
+
+# Логи идут в journald + файлы из gunicorn.conf.py
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=dissertation
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,251 @@
+{% extends 'base.html' %}
+{% block title %}{{ candidate.fio }}{% endblock %}
+
+{% block breadcrumbs %}
+  <a href="{{ url_for('main.index') }}">{{ t('bc_home') }}</a>
+  <span class="sep">›</span>
+  <span class="bc-current">{{ candidate.fio }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+  <h1 class="page-heading" style="margin:0;border:none;padding:0;">{{ t('section_card') }}</h1>
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;" class="no-print">
+    {% if current_user.is_authenticated and current_user.is_operator() %}
+      <form method="post"
+            action="{{ url_for('candidates.toggle_defended', candidate_id=candidate.id) }}"
+            style="display:inline;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if candidate.is_defended %}
+          <button type="submit" class="btn btn-defended btn-sm">
+            <i class="bi bi-patch-check-fill"></i> Қорғаған — алып тастау
+          </button>
+        {% else %}
+          <button type="submit" class="btn btn-defend btn-sm"
+                  onclick="return confirm('Докторантты қорғаған деп белгілеу?')">
+            <i class="bi bi-patch-check"></i> Қорғады деп белгілеу
+          </button>
+        {% endif %}
+      </form>
+      <a href="{{ url_for('candidates.edit', candidate_id=candidate.id) }}"
+         class="btn btn-outline btn-sm">
+        <i class="bi bi-pencil"></i> {{ t('btn_edit') }}
+      </a>
+    {% endif %}
+    {% if current_user.is_authenticated and current_user.is_admin() %}
+      <form method="post" action="{{ url_for('candidates.delete', candidate_id=candidate.id) }}"
+            style="display:inline;"
+            onsubmit="return confirm('{{ t('confirm_delete') }}')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-danger btn-sm">
+          <i class="bi bi-trash"></i> {{ t('btn_delete') }}
+        </button>
+      </form>
+    {% endif %}
+    <button onclick="window.print()" class="btn btn-ghost btn-sm">
+      <i class="bi bi-printer"></i> {{ t('btn_print') }}
+    </button>
+    <a href="{{ url_for('main.index') }}" class="btn btn-ghost btn-sm">
+      <i class="bi bi-arrow-left"></i> {{ t('btn_back') }}
+    </a>
+  </div>
+</div>
+
+{# ── Основная карточка ── #}
+<div class="candidate-card">
+  <div class="candidate-title">{{ candidate.fio }}</div>
+  <div class="detail-grid">
+
+    <div class="detail-label">{{ t('fld_program') }}</div>
+    <div class="detail-value">{{ candidate.program }}</div>
+
+    {# Тема — три языка #}
+    {% if candidate.topic_kz %}
+    <div class="detail-label"><span class="lang-flag">ҚАЗ</span> Тақырып</div>
+    <div class="detail-value">{{ candidate.topic_kz }}</div>
+    {% endif %}
+
+    {% if candidate.topic_ru %}
+    <div class="detail-label"><span class="lang-flag lang-flag-ru">РУС</span> Тема</div>
+    <div class="detail-value">{{ candidate.topic_ru }}</div>
+    {% endif %}
+
+    {% if candidate.topic_en %}
+    <div class="detail-label"><span class="lang-flag lang-flag-en">ENG</span> Topic</div>
+    <div class="detail-value">{{ candidate.topic_en }}</div>
+    {% endif %}
+
+    {# Приказ #}
+    {% if candidate.order_number or candidate.order_date %}
+    <div class="detail-label">Бұйрық нөмірі</div>
+    <div class="detail-value">{{ candidate.order_number or '—' }}</div>
+    <div class="detail-label">Бұйрық күні</div>
+    <div class="detail-value">{{ candidate.order_date or '—' }}</div>
+    {% endif %}
+
+    <div class="detail-label">Қорғау мәртебесі</div>
+    <div class="detail-value">
+      {% if candidate.is_defended %}
+        <span class="defense-status defense-status-done">
+          <i class="bi bi-patch-check-fill"></i>
+          Қорғаған
+          {% if candidate.defended_at %}
+            <span style="font-weight:400;font-size:0.82rem;opacity:0.85;">
+              — {{ candidate.defended_at.strftime('%d.%m.%Y') }}
+            </span>
+          {% endif %}
+        </span>
+      {% else %}
+        <span class="defense-status defense-status-pending">
+          <i class="bi bi-hourglass-split"></i>
+          Қорғамаған
+        </span>
+      {% endif %}
+    </div>
+
+    <div class="detail-label">{{ t('fld_created') }}</div>
+    <div class="detail-value">{{ candidate.created_at.strftime('%d.%m.%Y %H:%M') }}</div>
+    <div class="detail-label">{{ t('fld_updated') }}</div>
+    <div class="detail-value">{{ candidate.updated_at.strftime('%d.%m.%Y %H:%M') }}</div>
+  </div>
+</div>
+
+{# ── Карточки жетекшілер ── #}
+{% for sup in candidate.supervisors %}
+<div class="supervisor-card">
+  <div class="supervisor-card-title">
+    <i class="bi bi-person-badge"></i> Ғылыми жетекші
+    {% if candidate.supervisors|length > 1 %}
+      <span style="margin-left:0.5rem;font-size:0.7rem;color:var(--text-light);">{{ loop.index }} / {{ candidate.supervisors|length }}</span>
+    {% endif %}
+  </div>
+  <div class="supervisor-info">
+    <div class="supervisor-name">{{ sup.full_name }}</div>
+    {% if sup.degree %}
+      <div class="supervisor-degree">{{ sup.degree }}</div>
+    {% endif %}
+    <div class="supervisor-links">
+      {% if sup.orcid %}
+        <a href="{{ sup.orcid if sup.orcid.startswith('http') else 'https://orcid.org/' + sup.orcid }}"
+           target="_blank" class="sup-link orcid-link">
+          <i class="bi bi-person-vcard"></i> ORCID
+        </a>
+      {% endif %}
+      {% if sup.scopus %}
+        <a href="{{ sup.scopus if sup.scopus.startswith('http') else 'https://www.scopus.com/authid/detail.uri?authorId=' + sup.scopus }}"
+           target="_blank" class="sup-link scopus-link">
+          <i class="bi bi-journals"></i> Scopus
+        </a>
+      {% endif %}
+      {% if sup.wos %}
+        <a href="{{ sup.wos if sup.wos.startswith('http') else 'https://www.webofscience.com/wos/author/record/' + sup.wos }}"
+           target="_blank" class="sup-link wos-link">
+          <i class="bi bi-globe2"></i> Web of Science
+        </a>
+      {% endif %}
+      {% if sup.scholar %}
+        <a href="{{ sup.scholar }}" target="_blank" class="sup-link scholar-link">
+          <i class="bi bi-mortarboard"></i> Google Scholar
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+{# ── История изменений ── #}
+<div class="section-block">
+  <div class="section-title">
+    <i class="bi bi-clock-history"></i> {{ t('section_history') }}
+  </div>
+
+  <form method="get" action="{{ url_for('candidates.detail', candidate_id=candidate.id) }}">
+    <div class="section-filter">
+      <div class="filter-group">
+        <label>{{ t('lbl_action') }}</label>
+        <select name="action">
+          <option value="">{{ t('opt_all_actions') }}</option>
+          <option value="create" {% if action_filter == 'create' %}selected{% endif %}>{{ t('action_create') }}</option>
+          <option value="update" {% if action_filter == 'update' %}selected{% endif %}>{{ t('action_update') }}</option>
+          <option value="delete" {% if action_filter == 'delete' %}selected{% endif %}>{{ t('action_delete') }}</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>{{ t('col_field') }}</label>
+        <select name="field">
+          <option value="">{{ t('opt_all_fields') }}</option>
+          <option value="fio"         {% if field_filter == 'fio' %}selected{% endif %}>Аты-жөні</option>
+          <option value="program"     {% if field_filter == 'program' %}selected{% endif %}>Бағдарлама</option>
+          <option value="topic_kz"    {% if field_filter == 'topic_kz' %}selected{% endif %}>Тақырып (қаз.)</option>
+          <option value="topic_ru"    {% if field_filter == 'topic_ru' %}selected{% endif %}>Тақырып (орыс.)</option>
+          <option value="topic_en"    {% if field_filter == 'topic_en' %}selected{% endif %}>Тақырып (ағ.)</option>
+          <option value="supervisor_id" {% if field_filter == 'supervisor_id' %}selected{% endif %}>Жетекші</option>
+          <option value="order_number" {% if field_filter == 'order_number' %}selected{% endif %}>Бұйрық нөмірі</option>
+          <option value="order_date"   {% if field_filter == 'order_date' %}selected{% endif %}>Бұйрық күні</option>
+        </select>
+      </div>
+      {% if all_users|length > 1 %}
+      <div class="filter-group">
+        <label>{{ t('col_user') }}</label>
+        <select name="user">
+          <option value="">{{ t('opt_all_users') }}</option>
+          {% for u in all_users %}
+            <option value="{{ u }}" {% if u == user_filter %}selected{% endif %}>{{ u }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endif %}
+      <div class="filter-actions">
+        <button type="submit" class="btn btn-primary btn-sm">
+          <i class="bi bi-funnel"></i> {{ t('btn_apply') }}
+        </button>
+        {% if action_filter or field_filter or user_filter %}
+          <a href="{{ url_for('candidates.detail', candidate_id=candidate.id) }}"
+             class="btn btn-ghost btn-sm">{{ t('btn_reset') }}</a>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+
+  {% if logs %}
+  <div class="table-wrap">
+    <table class="data-table static" style="font-size:0.82rem;">
+      <thead>
+        <tr>
+          <th class="col-date">{{ t('col_datetime') }}</th>
+          <th style="width:9rem;">{{ t('col_action') }}</th>
+          <th style="width:18%;">{{ t('col_field') }}</th>
+          <th>{{ t('col_old') }}</th>
+          <th>{{ t('col_new') }}</th>
+          <th style="width:12%;">{{ t('col_user') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td class="col-date">{{ log.timestamp.strftime('%d.%m.%Y %H:%M') }}</td>
+          <td>
+            <span class="log-action log-{{ log.action }}">
+              {% if log.action == 'create' %}{{ t('action_create') }}
+              {% elif log.action == 'update' %}{{ t('action_update') }}
+              {% elif log.action == 'delete' %}{{ t('action_delete') }}
+              {% else %}{{ log.action }}{% endif %}
+            </span>
+          </td>
+          <td>{{ log.field_label() }}</td>
+          <td style="color:#888;">{{ log.old_value or '—' }}</td>
+          <td>{{ log.new_value or '—' }}</td>
+          <td>{{ log.changed_by }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state" style="border:none;padding:1.5rem 0 0.5rem;">
+      <i class="bi bi-clock" style="font-size:1.5rem;display:block;margin-bottom:0.4rem;"></i>
+      {{ t('no_history') }}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

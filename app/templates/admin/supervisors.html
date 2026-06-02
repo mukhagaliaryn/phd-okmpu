@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% block title %}Ғылыми жетекшілер{% endblock %}
+
+{% block breadcrumbs %}
+  <a href="{{ url_for('main.index') }}">{{ t('bc_home') }}</a>
+  <span class="sep">›</span>
+  <span class="bc-current">Ғылыми жетекшілер</span>
+{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+  <h1 class="page-heading" style="margin:0;border:none;padding:0;">Ғылыми жетекшілер</h1>
+  <a href="{{ url_for('admin.supervisor_new') }}" class="btn btn-primary btn-sm">
+    <i class="bi bi-person-plus"></i> Жетекші қосу
+  </a>
+</div>
+
+<div class="panel" style="padding:0;">
+  {% if supervisors %}
+  <div class="table-wrap">
+    <table class="data-table static">
+      <thead>
+        <tr>
+          <th>Аты-жөні</th>
+          <th style="width:18%;">Ғылыми дәреже / атақ</th>
+          <th style="width:7rem;">ORCID</th>
+          <th style="width:7rem;">Scopus</th>
+          <th style="width:7rem;">WoS</th>
+          <th style="width:7rem;">Scholar</th>
+          <th style="width:8rem;">Күйі</th>
+          <th style="width:15rem;">Әрекеттер</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in supervisors %}
+        <tr>
+          <td><strong>{{ s.full_name }}</strong></td>
+          <td>{{ s.degree or '—' }}</td>
+          <td>
+            {% if s.orcid %}
+              <a href="{{ s.orcid if s.orcid.startswith('http') else 'https://orcid.org/' + s.orcid }}"
+                 target="_blank" class="profile-link orcid-link">
+                <i class="bi bi-box-arrow-up-right"></i> ORCID
+              </a>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if s.scopus %}
+              <a href="{{ s.scopus if s.scopus.startswith('http') else 'https://www.scopus.com/authid/detail.uri?authorId=' + s.scopus }}"
+                 target="_blank" class="profile-link scopus-link">
+                <i class="bi bi-box-arrow-up-right"></i> Scopus
+              </a>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if s.wos %}
+              <a href="{{ s.wos if s.wos.startswith('http') else 'https://www.webofscience.com/wos/author/record/' + s.wos }}"
+                 target="_blank" class="profile-link wos-link">
+                <i class="bi bi-box-arrow-up-right"></i> WoS
+              </a>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if s.scholar %}
+              <a href="{{ s.scholar }}" target="_blank" class="profile-link scholar-link">
+                <i class="bi bi-box-arrow-up-right"></i> Scholar
+              </a>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if s.is_active %}
+              <span class="badge badge-active"><i class="bi bi-check-circle-fill"></i> Белсенді</span>
+            {% else %}
+              <span class="badge badge-blocked"><i class="bi bi-eye-slash-fill"></i> Жасырын</span>
+            {% endif %}
+          </td>
+          <td>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+              <a href="{{ url_for('admin.supervisor_edit', sup_id=s.id) }}"
+                 class="btn btn-outline btn-sm">
+                <i class="bi bi-pencil"></i> Өзгерту
+              </a>
+              <form method="post"
+                    action="{{ url_for('admin.supervisor_toggle', sup_id=s.id) }}"
+                    style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-ghost btn-sm">
+                  {% if s.is_active %}<i class="bi bi-eye-slash"></i> Жасыру
+                  {% else %}<i class="bi bi-eye"></i> Көрсету{% endif %}
+                </button>
+              </form>
+              <form method="post"
+                    action="{{ url_for('admin.supervisor_delete', sup_id=s.id) }}"
+                    style="display:inline;"
+                    onsubmit="return confirm('«{{ s.full_name }}» жетекшісін жою?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-person-badge" style="font-size:2.5rem;display:block;margin-bottom:0.75rem;color:var(--navy);"></i>
+      <strong>Жетекшілер қосылмаған</strong>
+      <p style="margin-top:0.5rem;font-size:0.88rem;">
+        Докторанттарды тіркеу кезінде қол жетімді болуы үшін ғылыми жетекшілерді қосыңыз.
+      </p>
+      <a href="{{ url_for('admin.supervisor_new') }}" class="btn btn-primary" style="margin-top:1rem;">
+        <i class="bi bi-person-plus"></i> Бірінші жетекшіні қосу
+      </a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('section_login') }}{% endblock %}
+
+{% block breadcrumbs %}
+  <a href="{{ url_for('main.index') }}">{{ t('bc_home') }}</a>
+  <span class="sep">›</span>
+  <span class="bc-current">{{ t('section_login') }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+
+    <div class="auth-header">
+      <a href="{{ url_for('main.index') }}">
+        <img src="{{ url_for('static', filename='img/logo.png') }}"
+             alt="Zhanibekov University"
+             class="auth-logo-img">
+      </a>
+    </div>
+
+    <div class="auth-title">{{ t('section_login') }}</div>
+
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="form-group">
+        <label for="username">
+          <i class="bi bi-person"></i> {{ t('lbl_login') }}
+        </label>
+        {{ form.username(id='username', autocomplete='username') }}
+        {% for e in form.username.errors %}
+          <div class="field-error"><i class="bi bi-exclamation-circle"></i> {{ e }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="form-group">
+        <label for="password">
+          <i class="bi bi-lock"></i> {{ t('lbl_password') }}
+        </label>
+        {{ form.password(id='password', autocomplete='current-password') }}
+        {% for e in form.password.errors %}
+          <div class="field-error"><i class="bi bi-exclamation-circle"></i> {{ e }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="form-actions" style="border:none;padding:0;margin-top:1.25rem;">
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">
+          <i class="bi bi-box-arrow-in-right"></i> {{ t('btn_login') }}
+        </button>
+      </div>
+    </form>
+
+    <div style="margin-top:1.25rem;text-align:center;">
+      <a href="{{ url_for('main.index') }}" class="btn btn-ghost btn-sm">
+        <i class="bi bi-arrow-left"></i> {{ t('btn_back') }}
+      </a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
